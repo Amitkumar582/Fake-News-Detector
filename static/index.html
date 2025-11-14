@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8"><title>Fake News Detector </title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="wrap">
+    <h1>Fake News Detector </h1>
+    <p>Detect the truthnesss of the News.</p>
+    <label>Article text</label>
+    <textarea id="text"></textarea>
+    <div class="row">
+      <button id="go">Predict</button>
+      <button id="clear">Clear</button>
+    </div>
+    <div id="out" class="out"></div>
+  </div>
+<script>
+document.getElementById('go').addEventListener('click', async ()=>{
+  const t = document.getElementById('text').value.trim();
+  if(!t){ alert('Enter text'); return;}
+  const res = await fetch('/predict',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({text:t})});
+  const j = await res.json();
+  if(!j.success){ document.getElementById('out').innerText = 'Error: '+(j.error||''); return;}
+  document.getElementById('out').innerHTML = '<b>Label:</b> '+j.label + '<br><b>Probability (fake):</b> '+(j.probability_fake*100).toFixed(1)+'%';
+});
+document.getElementById('clear').addEventListener('click', ()=>{ document.getElementById('text').value=''; document.getElementById('out').innerText='';});
+</script>
+<style>
+  body{font-family:Arial;background:#f6f8fb;padding:30px}
+  .wrap{max-width:760px;background:white;padding:20px;border-radius:10px;box-shadow:0 8px 30px rgba(2,6,23,0.08)}
+  textarea{width:100%;height:160px;padding:10px;border-radius:6px;border:1px solid #ddd}
+  .row{margin-top:12px}
+  button{padding:8px 12px;margin-right:6px;border-radius:6px;border:none;background:#4f46e5;color:white}
+  .out{margin-top:12px;padding:12px;background:#eef2ff;border-radius:8px}
+</style>
+</body>
+</html>
